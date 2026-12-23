@@ -163,6 +163,9 @@ Exit codes: 0 ok, 1 partial (some folders failed — resumable), 2 usage/device 
   equal to the backup itself — masked in UI/console/logs, never in `state.json`,
   never committed (git-ignored file patterns), stored in OS keychain + owner-only
   install-dir file. Any log line that would include it fails review.
+- **Execution gate:** complex build work runs through spawned sub-agents per independent
+  workstream (lead integrates and owns gates); solo execution only for simple tasks
+  (PRODUCT-SPEC G13/NF6, ROADMAP execution rule).
 
 ## 9. iOS feasibility (researched 2026-12-23 — possible via backup parsing, Phase 2)
 

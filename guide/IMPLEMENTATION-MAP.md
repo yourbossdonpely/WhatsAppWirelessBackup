@@ -4,6 +4,23 @@ File/module-level build order (companion to ROADMAP.md phases). Sizes: S ≲ hal
 M ≲ 2 days, L ≲ a week of builder time (frontend/backend split in the Size column).
 "Gate" = PRODUCT-SPEC acceptance gate that proves the row.
 
+## Execution (gated rule — sub-agents first, PRODUCT-SPEC G13/NF6)
+
+Complex work **must** spawn sub-agents (one per independent workstream below); the lead
+agent integrates, reviews, and owns every gate. Simple single-step work (one file, one
+command, one fix) runs solo. Never execute independent rows serially to save spawns.
+
+| Phase | Spawn in parallel (examples) | Lead retains |
+|---|---|---|
+| 0 | design-shell frontend ∥ scaffold/CI skeleton | token fidelity, window chrome |
+| 1 | devices/pairing backend ∥ connection wizard UI | serial-selection safety (G2) |
+| 2 | state+diff ∥ pull workers ∥ tar finisher ∥ dashboard frontend | engine semantics, resume correctness |
+| 3 | verify engine ∥ report-card UI | count/hash truth |
+| 4+5 | keyvault backend ∥ sync-set builder ∥ key UI | custody invariants (NF5) |
+| 6 | restore backend ∥ key-display/QR UI | WhatsApp-closed gate, completion flow |
+| 7 | chaos/perf tests ∥ accessibility pass | gate evidence |
+| 8 | per-OS CI jobs (parallel matrix) ∥ release notes | signing/secrets, Windows-first publish |
+
 ## A. Scaffold & design shell — Phase 0
 
 | # | Deliverable | Files | Size | Gate |

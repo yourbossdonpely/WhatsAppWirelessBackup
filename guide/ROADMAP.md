@@ -5,6 +5,13 @@ backend work until the gate passes (frontend stubs ahead of their backend phase 
 fine, clearly labelled). Windows is the first release target at every phase boundary;
 macOS/Linux parity is proven at Phase 8 (release) using the same code paths.
 
+**Execution rule (gate, owner-mandated):** use sub-agents wherever work can be
+parallelised — **mandatory for complex/multi-part tasks** (spawn one per independent
+workstream; the lead integrates and owns every gate), optional only for simple
+single-step tasks. No slow serial execution of independent work; the work must move
+100× fast. Suggested spawns per phase are in IMPLEMENTATION-MAP §Execution; spawn
+decisions are logged with each phase's gate evidence (PRODUCT-SPEC G13).
+
 ## Phase 0 — Foundation & design shell (importance: everything sits on this)
 
 - [ ] Scaffold: Tauri 2 + Rust + Svelte 5/TS/Vite (`pnpm create tauri-app` pattern),

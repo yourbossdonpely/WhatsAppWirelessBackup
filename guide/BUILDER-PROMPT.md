@@ -56,6 +56,12 @@ before tagging v1.0.0. Keep everything you create inside this repo folder
 (tools/ for fetched binaries — git-ignored; never commit binaries/secrets/keys).
 iOS is research-only in v1 (ARCHITECTURE §9): show an honest "coming later" state,
 do not half-implement it.
+EXECUTION (locked): use sub-agents wherever possible — mandatory for complex/multi-part
+work (one spawned agent per independent workstream: design shell, device backend,
+transfer engine, key vault/restore, CI/release, QA audits; lead integrates and owns
+all gates). Simple single-step tasks may run solo. Log spawn decisions with each gate
+evidence. Never run independent workstreams serially to save spawns — the work must
+move as fast as possible.
 ```
 
 ## Why this prompt exists

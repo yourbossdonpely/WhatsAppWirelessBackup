@@ -71,6 +71,11 @@ transport can't deliver.
 - **NF5** E2E key custody: key/password only in OS keychain + owner-only install-dir
   file; never in state/logs/git/console (masked at most); repo `.gitignore` blocks
   `e2e-backup-key.txt` so a key file can never be committed.
+- **NF6 Execution speed rule (gated):** complex or multi-part work MUST be parallelised
+  with sub-agents — one spawned agent per independent workstream (frontend shell, device
+  backend, transfer engine, key vault/restore, CI/release, docs/QA audits), lead agent
+  integrates and owns all gates. Simple/single-step tasks may run solo. Sequential solo
+  execution of parallelisable work is a defect; spawn decisions are logged with gate evidence.
 
 ## Acceptance gates (all must pass before tagging v1.0.0)
 
@@ -94,3 +99,7 @@ transport can't deliver.
   chats present; E2EE-key prompt satisfied from the completion screen's key/QR.
 - **G12 First-open warning:** fresh install shows the ⚠️ iPhone prerequisite banner
   (E2EE backup OFF) before any iOS action is enabled; acknowledgment persists across restarts.
+- **G13 Parallel execution:** every complex task/order in the build shows spawned
+  sub-agents per independent workstream (or a logged reason a step is inherently
+  sequential); lead integrates + verifies gates. Simple tasks are explicitly exempt
+  (single agent) — everything else parallelises. No slow serial work.
