@@ -18,7 +18,7 @@ process-control path), C#/.NET MAUI (Windows-first is great, macOS/Linux story w
 this custom-titlebar design), Go+Fyne (frosted-glass custom chrome is a fight),
 Qt/C++ (powerful, but heavier build/signing story than Tauri for this scope).
 **scrcpy is not a transfer tool** (screen mirroring; its only file feature pushes
-PC→phone — official docs, linked in the private-repo research; do not use it for copying).
+PC→phone per the official scrcpy docs; do not use it for copying).
 
 ## 2. App-kind mapping (the wizard's first question drives everything)
 
@@ -33,7 +33,7 @@ The engine **discovers** folders on the device (never hardcodes one phone's 33-c
 list): enumerate `<root>/<Inner>/` and `<root>/<Inner>/Media/` (including dot-folders
 and loose files like `.nomedia`), classify each top folder/M
 edia subfolder as a sync unit. Reference inventory from the author's S25 Ultra
-(153 GB / 210,704 files) is in the private playbook; the app must handle arbitrary
+(153 GB / 210,704 files, 33 top-level sync units); the app must handle arbitrary
 sizes/counts and missing optional folders (e.g. no `Databases` on a fresh install).
 
 ## 3. Connection management
@@ -58,24 +58,27 @@ sizes/counts and missing optional folders (e.g. no `Databases` on a fresh instal
 ### 4.1 Phases
 
 1. **Seed phase (first backup per app-kind/destination):**
-   large folders (Media subfolders incl. Video/Sent/Private/root, Documents, Images)
-   via per-file parallel pull (adbsync-style diff, §4.2); tiny-file folders
-   (Voice Notes, `.Shared`) via **one tar stream each**
+   Phase 1 folders (Video/Sent, Video/Private, Documents, Databases) via per-file
+   parallel pull (adbsync-style diff, §4.2); tiny-file folders (Voice Notes, `.Shared`)
+   via **one tar stream each for this first seed only**
    (`adb exec-out tar -cf - -C <media-root> <folder>` → local extraction;
-   Windows: system `tar.exe`/bsdtar; macOS/Linux: system `tar`). Video-root files in
-   tar mode come from a phone-side `find -maxdepth 1 -type f` list streamed with
-   `tar -T` (**never** `--no-recursion` on a directory — it archives only the
-   directory entry, §UX/PRODUCT gates).
-2. **Sync phase (every run after seed, incl. the seed run's own later folders):**
-   per-folder diff + pull only missing/changed files for **all** folders
-   (incl. Databases, Voice Notes, `.Shared`). This is the "permanent sync mode".
+   Windows: system `tar.exe`/bsdtar; macOS/Linux: system `tar`).
+   Phase 2 (after Sent/Private DONE): Video-root and any remaining unseeded `Video`
+   content via a whole-`Video` diff-pull (diff skips already-pulled Sent/Private files).
+   Tar `-T` find-list streaming is fallback only for Video-root if adbsync is
+   unavailable for that folder (**never** `--no-recursion` on a directory — it
+   archives only the directory entry).
+2. **Sync phase (every run after seed — the permanent mode):** plain `sync`
+   diffs **all** seeded folders by default (incl. Databases, Voice Notes, `.Shared`);
+   `--include-all` is accepted and emphasises that full set (no-op if already default).
+   Unseeded folders auto-seed on first sync (large via pull, tiny via tar stream).
 
 ### 4.2 Diff & pull (adbsync semantics)
 
 - List phone tree (relative path, size, mtime) and destination tree; copy set =
   missing or (size, mtime) differs. No `--del` by default: destination-only files are
   **kept** (backup superset — phone deletions never erase the backup; an explicit
-  "exact mirror" delete toggle is out of v1 scope, §9).
+  "exact mirror" delete toggle is out of v1 scope, PRODUCT-SPEC non-goals).
 - Pull changed files with `adb pull` via bundled ADB: **3 folder workers**;
   inside a folder, files sequentially (adb pull progress per file → GUI + console).
   A file whose destination copy mismatches is removed locally then re-pulled.
@@ -89,7 +92,7 @@ sizes/counts and missing optional folders (e.g. no `Databases` on a fresh instal
 
 `<app-data>/state.json`: `{ "<appKind>:<relative folder>": {status, started_at,
 finished_at, elapsed_s, worker, tool, note} }`, written atomically (tmp + replace,
-replace retried on `PermissionError` — Windows readers race this; observed). Force-redo
+replace retried on Rust `PermissionDenied` (Python prototype hit WinError 5) — Windows readers race this; observed). Force-redo
 a folder = delete its key and re-sync. Fresh-backup reset = archive/delete state file
 (and optionally destination) — wizard offers this only in Advanced.
 
@@ -111,11 +114,12 @@ NTFS caveats (trailing dots, illegal chars) are listed in the report, never sile
 
 ## 5. Bundled ADB (`tools/`)
 
-- Layout: `tools/adb/windows-x64/{adb.exe,AdbWinApi.dll,AdbWinUsbApi.dll}`,
-  `tools/adb/macos-arm64/adb`, `tools/adb/linux-x64/adb` (+ `macos-x64` if built).
+- Layout: `tools/adb/windows-x64/{adb.exe,AdbWinApi.dll,AdbWinUsbApi.dll,NOTICE.txt}`,
+  `tools/adb/macos-arm64/{adb,NOTICE.txt}`, `tools/adb/linux-x64/{adb,NOTICE.txt}` (+ `macos-x64` if built).
 - Fetch: `tools/fetch-tools.ps1` (Windows) / `tools/fetch-tools.sh` (macOS/Linux)
   download official platform-tools zips from `dl.google.com/android/repository/`,
-  extract only ADB (+ Windows DLLs) into the matching folder (details in `tools/README.md`).
+  extract only ADB (+ Windows DLLs) plus the platform-tools `NOTICE.txt` (AOSP license,
+  shipped beside `adb`) into the matching folder (details in `tools/README.md`).
   Binaries are **git-ignored**; CI runs the fetch script per-OS before bundling.
 - Runtime resolution order: (1) Tauri resource `tools/adb/<platform>/adb[.exe]`,
   (2) `WA_BUNDLED_ADB` override (dev), (3) `adb` on PATH. Show resolved path + version
@@ -138,21 +142,27 @@ NTFS caveats (trailing dots, illegal chars) are listed in the report, never sile
 ## 7. CLI spec (same engine, v1)
 
 ```
-WhatsAppWirelessBackup backup  --personal|--business --dest <dir> (--wireless|--wired) [--workers N] [--dry-run]
-WhatsAppWirelessBackup sync    --personal|--business --dest <dir> (--wireless|--wired) [--workers N] [--include-all] [--dry-run]
+WhatsAppWirelessBackup backup  --personal|--business --dest <dir> [--wireless|--wired] [--workers N] [--dry-run]
+WhatsAppWirelessBackup sync    --personal|--business --dest <dir> [--wireless|--wired] [--workers N] [--include-all] [--dry-run]
+WhatsAppWirelessBackup restore --personal|--business --dest <dir> [--wireless|--wired] [--workers N] [--dry-run] [--show-key]
 WhatsAppWirelessBackup verify  --personal|--business --dest <dir>
 WhatsAppWirelessBackup devices [--wireless|--wired]        # list/pair helpers
 ```
-Defaults: `--workers 3`, wireless preferred if a paired device is present else wired.
-`backup` = seed semantics (tar tiny folders on first run per folder);
-`sync` = diff-only semantics for all folders (requires seed state or auto-seeds missing).
+Defaults: `--workers 3`; transport = wireless preferred if a paired device is present else wired (flag optional).
+`backup` = seed semantics (§4.1: pull large folders + Databases, tar tiny folders on first run per folder);
+`sync` = diff-only semantics for **all** folders by default (Databases/Voice Notes/`.Shared`
+included once seeded; `--include-all` accepted/no-op emphasis, also forces the full set on a
+seed run); unseeded folders auto-seed on first sync. `restore` = §11.3 push-back
+(key shown only with `--show-key` on CLI; masked by default in GUI until explicit Show).
 Exit codes: 0 ok, 1 partial (some folders failed — resumable), 2 usage/device error.
 
 ## 8. Privacy & safety invariants
 
 - Local LAN/USB only. No accounts, telemetry, cloud, or update checks that phone home.
-- Copy-only toward the phone: app never deletes/modifies phone files; destination
-  deletions are limited to replace-mismatched-file during a pull (never `--del` mirror).
+- Backup/sync are copy-only toward the phone (never deletes/modifies phone files);
+  **Restore (§11.3) is the one explicit exception**: it pushes backup files *to* the
+  phone mirror locations (still never deletes phone files). Destination deletions are
+  limited to replace-mismatched-file during a pull/push (never `--del` mirror).
 - Destination inside the app-data or user-chosen folder only; space pre-check refuses
   (with exact numbers) when free < phone total (seed) — sync pre-check warns when
   free < estimated new/changed bytes.
@@ -294,7 +304,7 @@ backup-folder picker is enabled. No iOS code lands before Spike 1 passes on a re
 ### 11.3 Restore (Android v1) — push backup back, then hand over to WhatsApp
 
 Backend command `restore` (GUI **Restore** button + CLI
-`WhatsAppWirelessBackup restore --personal|--business --dest <dir> (--wireless|--wired) [--dry-run] [--show-key]`):
+`WhatsAppWirelessBackup restore --personal|--business --dest <dir> [--wireless|--wired] [--workers N] [--dry-run] [--show-key]`):
 
 1. Preconditions checked loudly: phone connected (serial re-detected), destination
    backup exists, free space on **phone** sufficient, **WhatsApp not running**

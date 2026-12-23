@@ -42,6 +42,11 @@ pnpm tauri icon assets/icon-1024.png   # generates icons/ for all platforms
 
 ## 4. Develop & build
 
+> The app scaffold (`package.json`, `src/`, `src-tauri/`) does **not exist yet** —
+> this repo is currently spec + design only (see `guide/BUILDER-PROMPT.md`:
+> "NO existing code"). The commands below apply once the Phase-0 scaffold lands
+> (see `guide/ROADMAP.md`); there is nothing to run until then.
+
 ```bash
 pnpm install
 pnpm tauri dev        # dev window + hot reload (Rust backend + Svelte frontend)
@@ -49,7 +54,8 @@ pnpm tauri build      # release bundle for the host OS
 ```
 
 `src-tauri/tauri.conf.json` must set (builder — verify, don't guess):
-productName **"WhatsApp Wireless Backup"**, identifier
+productName **"WhatsApp Wireless Backup by Don PELY"** (full display name
+everywhere — installer, window title, About; PRODUCT-SPEC F10), identifier
 `com.donpely.whatsappwirelessbackup`, `bundle.resources` mapping the fetched
 `tools/adb/<target>` tree, icons from §3, custom titlebar (`decorations: false`)
 with the §UX-DESIGN traffic-light controls, window min size + rounded-corner handling.
@@ -79,3 +85,7 @@ plan lead time/certificates accordingly, never commit signing secrets.
 - [ ] Installer shows GPL agreement + install-dir step; app title/About shows
       "by Don PELY"; uninstaller removes app (destination backup untouched).
 - [ ] Logo renders correctly at 16/32/180px (taskbar/dock/tray dark+light).
+- [ ] **G10** E2E key round-trip: save key → restart → Show/Copy/QR match exactly → Forget removes keychain entry *and* install-dir file.
+- [ ] **G11** Android restore smoke on a throwaway test account: seed → wipe/reinstall WhatsApp → Restore push → WhatsApp offers local backup → chats present, key prompt satisfied from completion screen.
+- [ ] **G12** First-open ⚠️ warning (iPhone E2EE-backup-OFF prerequisite) shows before any iOS action; acknowledgment persists across restarts.
+- [ ] **G13** Sub-agent execution evidence logged for every complex workstream (spawn decisions recorded with gate evidence; solo only for simple tasks).

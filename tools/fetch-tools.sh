@@ -25,5 +25,7 @@ curl -fL "https://dl.google.com/android/repository/$ZIPNAME" -o "$DOWNLOADS/$ZIP
 unzip -qo "$DOWNLOADS/$ZIPNAME" -d "$EXTRACT"
 cp "$EXTRACT/platform-tools/adb" "$DEST/adb"
 chmod +x "$DEST/adb"
+# Ship the platform-tools license beside adb (AOSP NOTICE.txt).
+if [ -f "$EXTRACT/platform-tools/NOTICE.txt" ]; then cp "$EXTRACT/platform-tools/NOTICE.txt" "$DEST/NOTICE.txt"; fi
 "$ADB" version
 echo "Bundled ADB ready: $DEST"

@@ -1,0 +1,19 @@
+WhatsApp Wireless Backup by Don PELY
+Copyright (C) 2026 Don PELY
+
+This project is free software licensed under the GNU General Public License
+version 3 (GPL-3.0) — see the LICENSE file in this repository. Redistributed
+copies must keep the same license and attribute Don PELY.
+
+Bundled third-party components
+------------------------------
+Android platform-tools (adb, fetched by tools/fetch-tools.ps1 / .sh from
+Google's official archives and bundled into installers) remain under the
+Android Open Source Project license. Their NOTICE.txt is copied next to the
+adb binary by the fetch scripts (tools/adb/<platform>/NOTICE.txt) and ships
+inside the bundle.
+
+Design reference (assets/design-reference/muse-frosted-glass/) is the author's
+own MuseCodeIcon design system, copied with provenance recorded in that
+folder's PROVENANCE.md; its traffic-light artwork derives from CC0 SVGs
+(lwouis/macos-traffic-light-buttons-as-SVG).

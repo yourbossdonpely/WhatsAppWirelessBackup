@@ -14,9 +14,9 @@ in sync forever after by pressing one button.
 sleep, and IP changes; (4) GUI + identical CLI; (5) Windows/macOS/Linux installers
 with bundled ADB — zero developer-tool installs for end users.
 
-**Non-goals (v1):** iOS support (research track, ARCHITECTURE §9); cloud anything;
-restoring backups *to* a phone; exact-mirror deletion sync; scheduling daemon
-built-in (CLI is schedulable by the OS instead).
+**Non-goals (v1):** iOS support/restore (research track, ARCHITECTURE §9/§11.3);
+cloud anything; exact-mirror deletion sync; scheduling daemon
+built-in (CLI is schedulable by the OS instead). (Android restore *is* in v1 — F12.)
 
 **Anti-goals (failures even if it "works"):** silently skipping files; overwriting
 the wrong WhatsApp's tree; deleting destination files without an explicit mode;
@@ -31,9 +31,10 @@ transport can't deliver.
   and wired USB; explicit serial selection; re-detect serial every attempt.
 - **F3 Destination + space gate:** folder picker; computed phone total vs destination
   free space shown before start; hard refuse when insufficient (exact numbers).
-- **F4 Seed:** large folders via parallel per-file pull; Voice Notes/`.Shared`
-  via one tar stream each; Video-root via `-T` list (tar) or Phase‑2 whole-Video
-  diff-pull (adbsync) — never `--no-recursion` on the Video directory.
+- **F4 Seed:** large folders via parallel per-file pull (incl. Databases);
+  Voice Notes/`.Shared` via one tar stream each (first seed only);
+  Video-root via Phase-2 whole-Video diff-pull after Sent/Private DONE
+  (tar `-T` find-list is fallback only) — never `--no-recursion` on the Video directory.
 - **F5 Sync:** diff-all-folders (incl. Databases/Voice Notes/`.Shared`), pull only
   missing/changed (size+mtime), no `--del` semantics.
 - **F6 Resume/retries:** state file shared across runs; per-folder ≤3 attempts with
@@ -67,7 +68,7 @@ transport can't deliver.
   machine per OS (BUILD.md); no tooling or scratch files outside the repo folder.
 - **NF3** Privacy: LAN/USB only, no telemetry/accounts/update checks in v1.
 - **NF4** Performance honesty: UI shows measured per-file/aggregate rates; docs state
-  measured rates and the USB path for full speed (README §20.4 equivalent in guides).
+  measured rates and the USB path for full speed (see guide/SYNC-MODE.md timing notes).
 - **NF5** E2E key custody: key/password only in OS keychain + owner-only install-dir
   file; never in state/logs/git/console (masked at most); repo `.gitignore` blocks
   `e2e-backup-key.txt` so a key file can never be committed.
@@ -91,7 +92,7 @@ transport can't deliver.
   light+dark screenshots audited against `assets/design-reference/` tokens (no square
   corners; 14px/12px alignment rhythm; accent contrast re-measured after green swap).
 - **G9** Release hygiene: Windows assets published **first**, then macOS/Linux;
-  SHA256SUMS for all assets; repo About/topics current; LICENSE present (GPL‑3.0, Don PELY).
+  SHA256SUMS for all assets; repo About/topics current; LICENSE + NOTICE present (GPL‑3.0, Don PELY; NOTICE also covers the bundled platform-tools).
 - **G10 Key round-trip:** save key64 → restart app → Settings shows saved (masked) →
   Show/Copy/QR match the original exactly → Forget removes keychain entry *and* file.
 - **G11 Restore smoke (throwaway test account only):** seed backup → wipe/reinstall

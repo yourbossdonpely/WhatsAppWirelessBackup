@@ -37,7 +37,7 @@ you reset keys or the laptop changes.
    more than one device is shown.
 
 Wired is the most stable/fastest transport (no Wi‑Fi drops); wireless is the most
-convenient. The backup state [progress.json] is identical either way — you can even
+convenient. The backup state [state.json] is identical either way — you can even
 switch transports between syncs.
 
 ## Picking the right device
@@ -56,5 +56,5 @@ and `<ip>:<port>` across reconnects; the app re-detects it every attempt for you
 | `unauthorized` | Look at the phone — tap **Allow** on the RSA prompt. |
 | Pairing code expired / wrong code | Reopen *Pair device with pairing code* on the phone for a fresh code, retry quickly. |
 | Connection drops mid-backup (“device offline/not found”) | Normal on Wi‑Fi sleep/IP change: keep phone plugged + screen on + still nearby. The app waits and resumes automatically; completed files are kept. If it stays gone >10 min, check the phone screen/Wi‑Fi and press Retry/Sync again. |
-| Very slow sync | Use 5 GHz Wi‑Fi close to the router, wired USB, or phone hotspot close to the PC. Small-file folders (voice notes) are creation-bound on any transport — that's expected (§ARCHITECTURE rates). |
+| Very slow sync | Use 5 GHz Wi‑Fi close to the router, wired USB, or phone hotspot close to the PC. Small-file folders (voice notes) are creation-bound on any transport — that's expected (see guide/SYNC-MODE.md timing notes). |
 | Two devices listed | Pick by model name in the app; never guess — backups/syncs always use the selected serial. |

@@ -21,5 +21,8 @@ Expand-Archive -Path $Zip -DestinationPath $Extract -Force
 foreach ($Name in @('adb.exe', 'AdbWinApi.dll', 'AdbWinUsbApi.dll')) {
     Copy-Item (Join-Path $Extract "platform-tools\$Name") (Join-Path $Dest $Name) -Force
 }
+# Ship the platform-tools license beside adb (AOSP NOTICE.txt).
+$Notice = Join-Path $Extract 'platform-tools\NOTICE.txt'
+if (Test-Path $Notice) { Copy-Item $Notice (Join-Path $Dest 'NOTICE.txt') -Force }
 & $Adb version
 Write-Host "Bundled ADB ready: $Dest"

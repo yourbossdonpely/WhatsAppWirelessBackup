@@ -43,11 +43,11 @@ command, one fix) runs solo. Never execute independent rows serially to save spa
 
 | # | Deliverable | Files | Size | Gate |
 |---|---|---|---|---|
-| C1 | State store: `state.json` schema, atomic save w/ PermissionError retry, claim/finish lock | `src-tauri/src/state.rs` (schema = ARCH §4.3) | S | kill-process-mid-save test |
+| C1 | State store: `state.json` schema, atomic save w/ PermissionDenied retry, claim/finish lock | `src-tauri/src/state.rs` (schema = ARCH §4.3) | S | kill-process-mid-save test |
 | C2 | Discovery: personal/business roots, folder enumeration incl. dot-folders/`.nomedia` | `src-tauri/src/discovery.rs` | M | matches phone `find` on test device |
 | C3 | Diff (phone vs dest trees: relpath+size+mtime) | `src-tauri/src/diff.rs` | M | zero-change diff = empty copy set |
 | C4 | Parallel pull workers (3): `adb pull` per file, mismatched replace, progress events, folder count-verify → DONE | `src-tauri/src/engine.rs`, `src-tauri/src/events.rs` | L | seed smoke (Phase 2 gate) |
-| C5 | Tar finisher: `adb exec-out tar` streaming (`-T` list for Video-root), OS tar per platform | `src-tauri/src/tar_finisher.rs` | M | Voice Notes/.Shared seed byte-count match |
+| C5 | Tar finisher: `adb exec-out tar` streaming for Voice Notes/`.Shared` first seed; Video-root via Phase-2 whole-`Video` diff-pull (`-T` list fallback only), OS tar per platform | `src-tauri/src/tar_finisher.rs` | M | Voice Notes/.Shared seed byte-count match |
 | C6 | Space gate: phone total (walk) vs destination free; hard refuse with numbers | `src-tauri/src/engine.rs` preflight + wizard UI | S | G3 |
 | C7 | GUI dashboard: folder rows, overall %, speed/ETA from completed bytes (never free-space) | `src/lib/components/Dashboard.svelte`, `FolderRow.svelte`, `stores/progress.ts` | L | screenshot parity (G8) |
 | C8 | Console pane: same event lines as CLI, copy/save log, autoscroll toggle | `src/lib/components/ConsolePane.svelte` | M | GUI≡CLI line diff in test |
@@ -72,7 +72,7 @@ command, one fix) runs solo. Never execute independent rows serially to save spa
 
 | # | Deliverable | Files | Size | Gate |
 |---|---|---|---|---|
-| F1 | `--include-all` diff set (Databases, Voice Notes, `.Shared` join sync after their tar seed) | `src-tauri/src/engine.rs` set-builder | S | G5 (add-2-files proof) |
+| F1 | Sync diffs every seeded folder by default (Databases, Voice Notes, `.Shared` included; `--include-all` accepted/emphasis, forces the full set on a seed run) | `src-tauri/src/engine.rs` set-builder | S | G5 (add-2-files proof) |
 | F2 | Scheduler examples verified (Task Scheduler / cron / launchd → CLI `sync`) | `guide/SYNC-MODE.md` examples + CI smoke | S | headless sync on clean profile |
 
 ## G. Restore — Phase 6

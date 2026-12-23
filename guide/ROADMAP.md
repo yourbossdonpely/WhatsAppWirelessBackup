@@ -38,13 +38,13 @@ decisions are logged with each phase's gate evidence (PRODUCT-SPEC G13).
 ## Phase 2 — Seed transfer engine (the core value)
 
 - [ ] `state.rs`: shared state file (per-folder DONE/STARTED/FAILED, atomic save with
-      replace-retry — §10), force-redo by deleting a key.
+      replace-retry — ARCHITECTURE §4.3), force-redo by deleting a key.
 - [ ] Discovery: enumerate `<pkg>/<Inner>/` + `Media/` (incl. dot-folders, `.nomedia`)
       for personal **and** business roots; destination mirror + free-space gate (exact numbers).
 - [ ] Diff/pull workers: 3 parallel folder workers, per-file `adb pull`, skip-identical
       (size+mtime), mismatched-partial replace, per-folder count verification → DONE.
-- [ ] Tar finisher: Voice Notes + `.Shared` streamed once (`adb exec-out tar` → OS tar);
-      Video-root via find-list `tar -T` (never `--no-recursion`).
+- [ ] Tar finisher: Voice Notes + `.Shared` streamed once on first seed (`adb exec-out tar` → OS tar);
+      Video-root via Phase-2 whole-`Video` diff-pull after Sent/Private (tar `-T` fallback only; never `--no-recursion`).
 - [ ] Progress events → GUI (left) + console (right) parity; CLI `backup` command.
 **Gate:** seed a real 150 GB-class tree (or 20 GB synthetic) end-to-end with a mid-run
 Wi-Fi kill → resume completes, identical files skipped, counts match (PRODUCT G4/G5-lite).
@@ -67,8 +67,9 @@ Wi-Fi kill → resume completes, identical files skipped, counts match (PRODUCT 
 
 ## Phase 5 — Permanent incremental sync
 
-- [ ] `--include-all` sync path: Databases + Voice Notes + `.Shared` join the diff set
-      (seed state required per folder; missing seed auto-seeds that folder tar-style first).
+- [ ] Sync diffs every seeded folder by default (Databases + Voice Notes + `.Shared` included;
+      `--include-all` accepted/emphasis). Unseeded folders auto-seed on first sync
+      (large via pull, tiny via tar stream first seed, then per-file sync).
 - [ ] Sync report (new files/GB per folder, DB rotated re-pulled), scheduler examples tested
       (Windows Task Scheduler / cron / launchd one-liners from SYNC-MODE.md).
 **Gate G5:** add one photo + one voice note on the phone → sync pulls exactly those (+ rotated DB).

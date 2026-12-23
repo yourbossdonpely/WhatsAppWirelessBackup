@@ -46,11 +46,12 @@ WhatsAppWirelessBackup sync --business --dest "Y:\WhatsAppBackup" --wireless --i
 
 # Windows Task Scheduler / macOS launchd / Linux cron can call the same command daily.
 # Example (Linux cron, daily 02:00):
-# 0 2 * * * /path/to/WhatsAppWirelessBackup sync --business --dest /backup/whatsapp --wireless
+# 0 2 * * * /path/to/WhatsAppWirelessBackup sync --business --dest /backup/whatsapp --wireless --include-all
 ```
 
-`--include-all` is the permanent-sync flag: it diffs **every** folder (including
-Databases, Voice Notes, `.Shared`) — identical files cost only the listing, changed
+`sync` diffs **every** seeded folder by default — Databases, Voice Notes, and
+`.Shared` included; `--include-all` is accepted and emphasises that full set
+(and forces it on a seed run). Identical files cost only the listing, changed
 files are pulled. Always pair it with `--personal` or `--business` matching the
 selection you made in the wizard (the app remembers the last choice by default).
 
@@ -61,7 +62,7 @@ selection you made in the wizard (the app remembers the last choice by default).
   are skipped, only the remainder retries. Check the console pane for the exact
   cause (usually: phone asleep/offline — wake it and retry).
 - **Database hash mismatch warning** — WhatsApp was open while the database copied;
-  close WhatsApp and sync once more (§11.5 of the private playbook / ARCHITECTURE §4.5).
+  close WhatsApp and sync once more (ARCHITECTURE §4.5).
 
 ## Restoring from this backup (Android)
 

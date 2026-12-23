@@ -6,9 +6,9 @@ platform-tools archives (`https://dl.google.com/android/repository/`):
 
 | Folder | Contents | Source zip |
 |---|---|---|
-| `adb/windows-x64/` | `adb.exe`, `AdbWinApi.dll`, `AdbWinUsbApi.dll` | `platform-tools-latest-windows.zip` |
-| `adb/macos-arm64/` (+ `macos-x64/`) | `adb` | `platform-tools-latest-darwin.zip` |
-| `adb/linux-x64/` | `adb` | `platform-tools-latest-linux.zip` |
+| `adb/windows-x64/` | `adb.exe`, `AdbWinApi.dll`, `AdbWinUsbApi.dll`, `NOTICE.txt` | `platform-tools-latest-windows.zip` |
+| `adb/macos-arm64/` (+ `macos-x64/`) | `adb`, `NOTICE.txt` | `platform-tools-latest-darwin.zip` |
+| `adb/linux-x64/` | `adb`, `NOTICE.txt` | `platform-tools-latest-linux.zip` |
 
 ## Fetch them
 
@@ -23,8 +23,10 @@ platform-tools archives (`https://dl.google.com/android/repository/`):
 ./tools/adb/<platform>/adb version
 ```
 
-Scripts are idempotent (skip when a working `adb` is already present unless `-Force`),
-download into `tools/_downloads/` (git-ignored), and extract only ADB (+ Windows DLLs).
+Scripts are idempotent (skip when a working `adb` is already present unless `-Force`
+PowerShell / `--force` sh), download into `tools/_downloads/` (git-ignored), and extract
+only ADB (+ Windows DLLs) plus the platform-tools `NOTICE.txt` (AOSP license, shipped
+with the binaries — the fetch is executable, run `./tools/fetch-tools.sh` on macOS/Linux).
 The binaries themselves are **git-ignored** — CI runs the same fetch script on each OS
 runner before `tauri build`, mirroring them into the app as Tauri `bundle.resources`.
 

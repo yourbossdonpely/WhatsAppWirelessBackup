@@ -12,7 +12,7 @@ One look on Windows, macOS, and Linux — the macOS 27 "frosted glass" system:
 - **Window chrome:** custom titlebar on all platforms (`decorations: false`):
   mac-style **traffic-light buttons top-left** (close / minimize / zoom-fullscreen),
   draggable titlebar area, app logo (28 px) + **"WhatsApp Wireless Backup by Don PELY"**
-  title text. 14 px outer corner radius + clipping so the frosted panels read as one sheet.
+  title text. 24 px outer corner radius (shell token, §1.1) + clipping so the frosted panels read as one sheet.
 - **Shapes & type:** cards 16–20 px radius, pill segmented controls, system font stack,
   strong hierarchy (28 px page title → 15 px body → 12 px captions), green primary
   (`#25D366 → #128C7E` gradient, from the logo) reserved for the primary action + progress.
@@ -82,7 +82,7 @@ never invent values (reference §13 extension rules).
 ┌ ● ● ● ━━━━━━━━━ WhatsApp Wireless Backup by Don PELY ━━━━━━━━━ ┐  ← custom titlebar (draggable)
 │ ┌──────────────────────────────┐ ┌───────────────────────────┐ │
 │ │  [logo]  Backup              │ │  Console            [⏵][⧉]│ │
-│ │  WhatsApp Business  ● Connected │  $ adbsync pull …        │ │
+│ │  WhatsApp Business  ● Connected │  $ WhatsAppWirelessBackup … │ │
 │ │  Destination  Y:\…  [space bar]│  1 file pulled … 12 MB/s │ │
 │ │  ██████████░░  96%  148/154GB │  …                         │ │
 │ │  Folder list (per-folder %)  │  (same lines CLI prints)   │ │
@@ -176,7 +176,7 @@ Returning users land on the dashboard with last settings prefilled and a primary
   asked"). Auto-masks again after 60 s idle. This screen shows on every restore
   completion and is reachable any time via Settings → Encryption key.
 
-## 5. Logo usage
+## 6. Logo usage
 
 `assets/logo.svg` (WhatsApp bubble + backup drive + sync arrow on green gradient):
 window titlebar 28 px, wizard hero 96 px centered, About page large with

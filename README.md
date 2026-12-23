@@ -30,8 +30,9 @@ to your computer — over Wi‑Fi (wireless ADB) or USB cable.</b>
 > **Status:** design & specification complete; first release in build (Windows first,
 > then macOS and Linux). This repo is the public home of the project — guides, design,
 > build instructions, and (at first release) downloadable installers for Windows,
-> macOS, and Linux. You can also build and run from source today by following
-> [`guide/BUILD.md`](guide/BUILD.md) once the app scaffold lands (see that guide).
+> macOS, and Linux. Building from source becomes possible once the app scaffold
+> lands (ROADMAP Phase 0) — until then this repo is spec + design only; see
+> [`guide/BUILD.md`](guide/BUILD.md) for the future build steps.
 
 ---
 
@@ -71,14 +72,14 @@ documents, stickers, profile photos, status saves, and the `Databases` backups
 
 Installers use the normal setup flow — **read and accept the GPL-3.0 license, choose the
 install folder, finish** — then launch the app from the Start menu / Applications /
-your desktop shortcut. Prefer building yourself? Follow [`guide/BUILD.md`](guide/BUILD.md)
+your desktop shortcut. Prefer building yourself (once the Phase-0 scaffold lands)? Follow [`guide/BUILD.md`](guide/BUILD.md)
 (Rust + Tauri 2 + Svelte/TypeScript; Android platform-tools are fetched into `tools/` by
 the included script and bundled into the app).
 
 ## Quick start (the app, step by step)
 
 1. **Install** with the installer above (accept the license → pick install folder → finish).
-2. **Launch it.** The setup wizard asks four things:
+2. **Launch it.** The setup wizard asks five things:
    - **Which WhatsApp?** — *WhatsApp* or *WhatsApp Business*
    - **Your encryption key (important):** the app walks you through finding your
      WhatsApp end-to-end encrypted backup key in WhatsApp settings and saves it
@@ -87,6 +88,8 @@ the included script and bundled into the app).
    - **How will the computer reach the phone?** — *Wireless (Wi-Fi)* (recommended) or *USB cable*
    - **Where should the backup go?** — pick a destination folder; the app checks it has
      **enough free space for the whole backup** before it starts, and tells you if not.
+   - **Review & confirm** — a summary of app kind, connection, destination, and key
+     status before anything copies.
 3. **Connect your phone** (the app guides you — full steps in
    [`guide/ADB-SETUP.md`](guide/ADB-SETUP.md)):
    - *Wireless:* on the phone enable **Developer options → Wireless debugging**, then in
@@ -113,6 +116,9 @@ WhatsAppWirelessBackup sync --business --dest "Y:\WhatsAppBackup" --wireless
 
 # Wired instead of wireless
 WhatsAppWirelessBackup sync --personal --dest "D:\Backup" --wired
+
+# Push a backup back to the phone (Android; key shown only with --show-key)
+WhatsAppWirelessBackup restore --business --dest "Y:\WhatsAppBackup" --wireless
 
 # Preview without copying anything
 WhatsAppWirelessBackup sync --business --dest "Y:\WhatsAppBackup" --dry-run
@@ -206,8 +212,10 @@ needed. No key is shown unmasked by default.
 
 **GPL-3.0** — see [`LICENSE`](LICENSE). Copyright © Don PELY.
 Free to use, study, share, and modify under the GPL; redistributions must keep the same
-license and attribute this project (Don PELY). The bundled Android platform-tools (ADB)
-remain under the Android Open Source Project license included in `tools/`.
+license and attribute this project (Don PELY; see [`NOTICE`](NOTICE)). The bundled
+Android platform-tools (ADB) remain under the Android Open Source Project license;
+the fetch scripts copy platform-tools' `NOTICE.txt` into `tools/adb/<platform>/`
+and it ships inside the bundle beside `adb` (see [`tools/`](tools/README.md)).
 
 ## Repository layout
 
@@ -215,8 +223,11 @@ remain under the Android Open Source Project license included in `tools/`.
 WhatsAppWirelessBackup/
 ├── README.md            ← you are here
 ├── LICENSE              ← GPL-3.0 (Don PELY)
+├── NOTICE               ← copyright holder + bundled platform-tools license note
+├── .gitignore           ← fetched binaries and secrets are never committed
 ├── assets/
-│   └── logo.svg         ← app logo (WhatsApp bubble + backup drive + sync arrow)
+│   ├── logo.svg         ← app logo (WhatsApp bubble + backup drive + sync arrow)
+│   └── design-reference/ ← MuseCodeIcon frosted-glass system (UX-DESIGN §1.1)
 ├── guide/               ← build, design, setup & sync guides (start with BUILDER-PROMPT)
 └── tools/               ← bundled ADB fetched here (scripts + per-platform binaries, git-ignored)
 ```
