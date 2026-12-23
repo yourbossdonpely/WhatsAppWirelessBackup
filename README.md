@@ -1,0 +1,161 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="WhatsApp Wireless Backup by Don PELY — logo: WhatsApp bubble with a backup drive and sync arrow" width="180" height="180">
+</p>
+
+<h1 align="center">WhatsApp Wireless Backup by Don PELY</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/WhatsApp-Backup-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp backup">
+  <img src="https://img.shields.io/badge/Rust-Tauri_2-DEA584?style=for-the-badge&logo=rust&logoColor=black" alt="Rust — Tauri 2">
+  <img src="https://img.shields.io/badge/Frontend-Svelte_5_%2B_TypeScript-FF3E00?style=for-the-badge&logo=svelte&logoColor=white" alt="Svelte 5 + TypeScript">
+  <img src="https://img.shields.io/badge/Android-ADB_(bundled)-3DDC84?style=for-the-badge&logo=android&logoColor=black" alt="Android ADB bundled">
+  <img src="https://img.shields.io/badge/Windows-macOS-Linux-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows, macOS, Linux">
+  <img src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge" alt="GPL-3.0">
+</p>
+
+<p align="center">
+  <b>The easy way to back up and continuously sync WhatsApp / WhatsApp Business
+  from your Android phone to your computer — over Wi‑Fi (wireless ADB) or USB cable.</b>
+</p>
+
+> **Status:** design & specification complete; first release in build (Windows first,
+> then macOS and Linux). This repo is the public home of the project — guides, design,
+> build instructions, and (at first release) downloadable installers for Windows,
+> macOS, and Linux. You can also build and run from source today by following
+> [`guide/BUILD.md`](guide/BUILD.md) once the app scaffold lands (see that guide).
+
+---
+
+## What it does
+
+WhatsApp Wireless Backup copies your **entire WhatsApp media backup folder** from your
+Android phone to a folder you choose on your computer — messages' media, voice notes,
+documents, stickers, profile photos, status saves, and the `Databases` backups
+(`msgstore.db.crypt15` and friends) — then keeps it **permanently in sync**:
+
+- **First backup** copies everything (resumably, per file — drops don't lose progress).
+- **Every sync after that copies only what's new or changed** (new voice notes, photos,
+  videos, rotated message databases). A routine sync takes minutes, not hours.
+- Works for **WhatsApp** (`com.whatsapp`) and **WhatsApp Business** (`com.whatsapp.w4b`) —
+  you pick which on first run; the app knows where each one lives on the phone.
+- **Wireless ADB preferred** (no cable needed), wired USB also supported — you choose.
+- **ADB is bundled** in the installer (see [`tools/`](tools/README.md)) — no Android SDK
+  or separate downloads needed. Just install and run.
+- Live **GUI progress on the left, live command console on the right**, both at the same
+  time, plus a final verification report (file counts and sizes phone → PC).
+- 100% local: no cloud, no account, no analytics. Your chats never leave your network.
+
+## Download & install
+
+> First release assets (Windows first, then macOS/Linux) will appear on the
+> [Releases page](../../releases) as:
+> `WhatsAppWirelessBackup-Setup-Windows-x64.exe` (NSIS installer),
+> `WhatsAppWirelessBackup-macOS-arm64.dmg` / `-x64.dmg`,
+> `WhatsAppWirelessBackup-Linux-x64.AppImage` and `.deb`.
+
+Installers use the normal setup flow — **read and accept the GPL-3.0 license, choose the
+install folder, finish** — then launch the app from the Start menu / Applications /
+your desktop shortcut. Prefer building yourself? Follow [`guide/BUILD.md`](guide/BUILD.md)
+(Rust + Tauri 2 + Svelte/TypeScript; Android platform-tools are fetched into `tools/` by
+the included script and bundled into the app).
+
+## Quick start (the app, step by step)
+
+1. **Install** with the installer above (accept the license → pick install folder → finish).
+2. **Launch it.** The setup wizard asks three things:
+   - **Which WhatsApp?** — *WhatsApp* or *WhatsApp Business*
+   - **How will the computer reach the phone?** — *Wireless (Wi‑Fi)* (recommended) or *USB cable*
+   - **Where should the backup go?** — pick a destination folder; the app checks it has
+     **enough free space for the whole backup** before it starts, and tells you if not.
+3. **Connect your phone** (the app guides you — full steps in
+   [`guide/ADB-SETUP.md`](guide/ADB-SETUP.md)):
+   - *Wireless:* on the phone enable **Developer options → Wireless debugging**, then in
+     the app enter the pairing code the phone shows. That's it — no cable.
+   - *Wired:* plug in USB, enable **USB debugging**, tap **Allow** on the phone.
+4. **Press Start Backup.** Watch the left panel (progress, speed, files) and the right
+   console (exactly which commands are running) at the same time. If Wi‑Fi drops, the
+   backup waits, reconnects, and continues — completed files are never re-copied.
+5. **Read the verification report** at the end (files copied vs phone, sizes match).
+
+From then on it's a permanent sync: open the app any time and press **Sync now**
+(or run the CLI below). Only new files are copied.
+
+## Command line
+
+The same engine runs from the terminal (scripting, scheduling, headless machines):
+
+```powershell
+# First backup of WhatsApp Business over Wi-Fi to Y:\WhatsAppBackup
+WhatsAppWirelessBackup backup --business --dest "Y:\WhatsAppBackup" --wireless
+
+# Later syncs — only new/changed files (databases included)
+WhatsAppWirelessBackup sync --business --dest "Y:\WhatsAppBackup" --wireless
+
+# Wired instead of wireless
+WhatsAppWirelessBackup sync --personal --dest "D:\Backup" --wired
+
+# Preview without copying anything
+WhatsAppWirelessBackup sync --business --dest "Y:\WhatsAppBackup" --dry-run
+```
+
+Full flag reference is in [`guide/ARCHITECTURE.md`](guide/ARCHITECTURE.md) §7 (CLI is the
+v1 interface the GUI buttons call underneath).
+
+## How it works (in one paragraph)
+
+The app talks to your phone with **ADB** (bundled — see `tools/`). For a sync it lists
+the phone folder and your backup folder, compares them (size + modification time), and
+pulls only missing/changed files — in parallel — directly over your Wi‑Fi (wireless ADB)
+or USB cable. The two tiny-file folders that don't suit per-file pulls on a *first* seed
+(Voice Notes, `.Shared`) are streamed once with tar; after that seed they sync per-file
+like everything else. State lives in the app's data folder, so closing, sleeping, or
+walking out of Wi‑Fi range mid-backup never loses progress. Details, measurements, and
+the reasoning (including why scrcpy is **not** a file-copy tool) are in the guides:
+
+- [`guide/ARCHITECTURE.md`](guide/ARCHITECTURE.md) — stack decisions (Tauri 2 + Rust +
+  Svelte/TypeScript), transfer engine, resume/sync semantics, CLI spec
+- [`guide/BUILD.md`](guide/BUILD.md) — prerequisites per OS, bundled-tools layout,
+  build/run/bundle commands, signing & release checklist (Windows first)
+- [`guide/UX-DESIGN.md`](guide/UX-DESIGN.md) — the macOS 27 frosted-glass design system
+  used on **all** platforms, wizard flow, GUI + console layout
+- [`guide/ADB-SETUP.md`](guide/ADB-SETUP.md) — wireless/wired pairing walkthroughs and troubleshooting
+- [`guide/SYNC-MODE.md`](guide/SYNC-MODE.md) — first seed vs permanent incremental sync
+- [`guide/PRODUCT-SPEC.md`](guide/PRODUCT-SPEC.md) — requirements and acceptance gates
+- [`guide/BUILDER-PROMPT.md`](guide/BUILDER-PROMPT.md) — paste-ready brief for building the app from this spec
+
+## Design language
+
+One look everywhere — **macOS 27 frosted glass**, even on Windows and Linux: translucent
+vibrant panels, rounded corners, and mac-style traffic-light window buttons
+(close / minimize / zoom) in a custom titlebar. Left side is the friendly GUI
+(wizard, progress, big buttons); right side is the live command console showing the
+exact ADB commands running underneath, line for line. Full spec: [`guide/UX-DESIGN.md`](guide/UX-DESIGN.md).
+
+## iPhone?
+
+Android first (that's where ADB gives full folder access). iOS doesn't expose its
+filesystem the same way — the documented research path (device backups via
+libimobiledevice, then parsing WhatsApp's hashed backup container) is scoped as a
+Phase‑2 investigation in [`guide/ARCHITECTURE.md`](guide/ARCHITECTURE.md) §9. The v1 app
+says so honestly instead of promising a mirror that iOS sandboxing can't deliver.
+
+## License
+
+**GPL-3.0** — see [`LICENSE`](LICENSE). Copyright © Don PELY.
+Free to use, study, share, and modify under the GPL; redistributions must keep the same
+license and attribute this project (Don PELY). The bundled Android platform-tools (ADB)
+remain under the Android Open Source Project license included in `tools/`.
+
+## Repository layout
+
+```
+WhatsAppWirelessBackup/
+├── README.md            ← you are here
+├── LICENSE              ← GPL-3.0 (Don PELY)
+├── assets/
+│   └── logo.svg         ← app logo (WhatsApp bubble + backup drive + sync arrow)
+├── guide/               ← build, design, setup & sync guides (start with BUILDER-PROMPT)
+└── tools/               ← bundled ADB fetched here (scripts + per-platform binaries, git-ignored)
+```
+
+Made by **Don PELY**. If this saves your chats one day, a star on the repo is appreciated.
