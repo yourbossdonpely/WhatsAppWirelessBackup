@@ -62,3 +62,17 @@ selection you made in the wizard (the app remembers the last choice by default).
   cause (usually: phone asleep/offline — wake it and retry).
 - **Database hash mismatch warning** — WhatsApp was open while the database copied;
   close WhatsApp and sync once more (§11.5 of the private playbook / ARCHITECTURE §4.5).
+
+## Restoring from this backup (Android)
+
+1. In the app: **Restore** → choose the backup folder → connect the phone
+   (wireless or wired, same as backup). Check the preflight report, then **Push to phone**.
+   Keep WhatsApp **closed** during the push (the app refuses database pushes while it runs).
+2. Push copies only missing/changed files back (phone-only files are kept — nothing is
+   deleted on the phone), then counts are re-checked on the phone.
+3. Fresh-install/open WhatsApp, verify your number, and tap **Restore** when WhatsApp
+   offers your local backup. If it asks for your encryption password/key, use the
+   completion screen (or Settings → Encryption key): it shows the saved key as
+   copyable text **and a QR code** — masked until you tap Show/Copy.
+4. Tick “WhatsApp found my backup and restored it” in the app to close the loop.
+   (For iPhone there is no supported push-back restore in v1 — see ARCHITECTURE §9.)

@@ -46,6 +46,18 @@ transport can't deliver.
   resolved from app resources; uninstall leaves the user's backup folder untouched.
 - **F10 Identity:** display name **WhatsApp Wireless Backup by Don PELY** in installer
   headers, window title, About; logo (`assets/logo.svg`) centered in README + wizard hero.
+- **F11 E2E key custody:** first-run wizard step (ARCHITECTURE §11.1) collects the
+  WhatsApp end-to-end backup key (64-hex) or password with guided in-WhatsApp steps;
+  stored in OS keychain **and** owner-only `e2e-backup-key.txt` in the install dir;
+  Settings can show (masked-by-default)/copy/QR-display/replace/forget it. Never logged.
+- **F12 Restore (Android):** push a PC backup back to the phone (reverse diff, no-delete,
+  WhatsApp-closed gate for Databases), verify counts on the phone, then walk the user
+  through WhatsApp's own restore and display the E2E key + QR code on completion
+  (ARCHITECTURE §11.3). iOS restore is not offered in v1.
+- **F13 First-open prerequisite warning:** iPhone path opens with the ⚠️ banner
+  (UX-DESIGN §3): turn OFF WhatsApp in-app E2EE encrypted backup before the local
+  Finder/Apple Devices backup; Android path shows the save-your-key reminder until
+  a key is saved or skip-with-warning acknowledged. Dismissal persists in app-data.
 
 ## Non-functional requirements
 
@@ -56,6 +68,9 @@ transport can't deliver.
 - **NF3** Privacy: LAN/USB only, no telemetry/accounts/update checks in v1.
 - **NF4** Performance honesty: UI shows measured per-file/aggregate rates; docs state
   measured rates and the USB path for full speed (README §20.4 equivalent in guides).
+- **NF5** E2E key custody: key/password only in OS keychain + owner-only install-dir
+  file; never in state/logs/git/console (masked at most); repo `.gitignore` blocks
+  `e2e-backup-key.txt` so a key file can never be committed.
 
 ## Acceptance gates (all must pass before tagging v1.0.0)
 
@@ -70,3 +85,10 @@ transport can't deliver.
   WebViews (fallback tokens engaged where backdrop-filter is unavailable); logo crisp at 16–180 px.
 - **G9** Release hygiene: Windows assets published **first**, then macOS/Linux;
   SHA256SUMS for all assets; repo About/topics current; LICENSE present (GPL‑3.0, Don PELY).
+- **G10 Key round-trip:** save key64 → restart app → Settings shows saved (masked) →
+  Show/Copy/QR match the original exactly → Forget removes keychain entry *and* file.
+- **G11 Restore smoke (throwaway test account only):** seed backup → wipe/reinstall
+  WhatsApp on the test phone → Restore push → WhatsApp offers local backup → restored
+  chats present; E2EE-key prompt satisfied from the completion screen's key/QR.
+- **G12 First-open warning:** fresh install shows the ⚠️ iPhone prerequisite banner
+  (E2EE backup OFF) before any iOS action is enabled; acknowledgment persists across restarts.

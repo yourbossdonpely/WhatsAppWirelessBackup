@@ -16,3 +16,6 @@ tools/adb/linux-x64/*
 *.log
 .env
 .env.*
+# E2E backup key file (user secret — must NEVER be committed; see ARCHITECTURE §11)
+/e2e-backup-key.txt
+*e2e*key*.txt

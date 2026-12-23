@@ -159,6 +159,10 @@ Exit codes: 0 ok, 1 partial (some folders failed — resumable), 2 usage/device 
 - One engine process at a time (single-instance lock): second launch focuses the
   running window / CLI exits with a clear message. Two writers to one destination
   corrupts state — the lock is a hard gate (PRODUCT-SPEC G-rules).
+- **E2E key custody (§11):** the WhatsApp end-to-end backup key/password is a secret
+  equal to the backup itself — masked in UI/console/logs, never in `state.json`,
+  never committed (git-ignored file patterns), stored in OS keychain + owner-only
+  install-dir file. Any log line that would include it fails review.
 
 ## 9. iOS feasibility (researched 2026-12-23 — possible via backup parsing, Phase 2)
 
@@ -232,7 +236,9 @@ builds vary) is Phase 2b only if the spike proves reliable.
    picker, E2EE-off guidance screenshots-as-text).
 
 **v1 ships Android-only**; the wizard shows iOS as "researching — Android supported today"
-rather than promising it. No iOS code lands before Spike 1 passes on a real device.
+rather than promising it. The iOS card (when the spike lands) opens with the ⚠️
+first-open prerequisite panel (§9.1: turn OFF in-app E2EE backup first) before any
+backup-folder picker is enabled. No iOS code lands before Spike 1 passes on a real device.
 
 ## 10. Open decisions for the builder (defaults chosen — override only with reason logged)
 
@@ -244,3 +250,68 @@ rather than promising it. No iOS code lands before Spike 1 passes on a real devi
 4. Auto-update: none in v1 (manual download from Releases; document in About).
 5. Exact bundle targets: Windows NSIS `.exe` first; MSI optional. macOS DMG (arm64+x64
    or universal if builder supports). Linux AppImage primary + `.deb`.
+
+## 11. E2E key custody & restore (locked design, owner requirement 2026-12-23)
+
+### 11.1 Collection (first-run wizard, step 2 of 5 — before any copying)
+
+- Guided step: open WhatsApp on the phone → **Settings → Chats → Chat Backup →
+  End-to-end encrypted backup**. If E2EE backup is off, the wizard explains turning
+  it on (choose the **64-digit key** option so a portable key exists; password mode
+  is also accepted by the app and stored the same way, labelled by type).
+- User pastes the key/password into a masked field (show/hide toggle, paste allowed).
+  Validation: `key64` must match `^[0-9a-fA-F]{64}$` (whitespace/grouping stripped);
+  `password` mode requires non-empty + confirm entry. Invalid format = inline error, nothing saved.
+- **Skip is allowed but gated:** an explicit "Skip for now" behind a warning checkbox
+  ("If my phone is lost/replaced, WhatsApp may ask for this key and I may not be able
+  to restore"). Skipping never blocks backup/sync of unencrypted local media/DBs.
+- Settings → Encryption key (any time): status (saved key64/password/none, date),
+  **Show** (masked-by-default reveal), **Copy**, **QR** (renders the exact secret —
+  key64 hex string or password text — as a scannable code for a password manager/paper
+  recovery sheet), **Replace**, **Forget** (confirm dialog; also deletes the file copy).
+
+### 11.2 Storage (both, local only)
+
+1. **OS credential store** via the `keyring` crate (Windows Credential Manager /
+   macOS Keychain / Linux Secret Service): service `whatsapp-wireless-backup`,
+   account `<appKind>` (`personal`/`business`) — two slots, one per WhatsApp flavour.
+2. **Easy-access file in the install directory** (owner requirement):
+   `<install-dir>/e2e-backup-key.txt`, created by the app with owner-only permissions
+   (Windows: inheritance disabled, current user Full; macOS/Linux: mode `0600`).
+   Installer defaults to a **per-user install dir** so standard users can write it
+   without elevation. Format: plain-text header (`WhatsApp Wireless Backup by Don PELY
+   — END-TO-END ENCRYPTION KEY — KEEP SECRET…`), app kind, type (`key64`/`password`),
+   the secret on its own labelled line, date saved. Repo `.gitignore` blocks
+   `e2e-backup-key.txt` (and `*e2e*key*.txt`-style names at repo root) so a dev-run
+   key file can never be committed. Threat model is stated in-app: *anyone with this
+   file + a copy of the encrypted backup can decrypt it* — the wizard says so before saving.
+3. Never in `state.json`, logs, console events, crash reports, or CLI stdout
+   (only `E2E key saved (masked)`), never transmitted anywhere.
+
+### 11.3 Restore (Android v1) — push backup back, then hand over to WhatsApp
+
+Backend command `restore` (GUI **Restore** button + CLI
+`WhatsAppWirelessBackup restore --personal|--business --dest <dir> (--wireless|--wired) [--dry-run] [--show-key]`):
+
+1. Preconditions checked loudly: phone connected (serial re-detected), destination
+   backup exists, free space on **phone** sufficient, **WhatsApp not running**
+   (`pidof <package>`; Databases push refuses while running — user closes it).
+2. Reverse-diff push: for each folder, push missing/changed files phone-ward
+   (`adb push` per file, same 3-worker pool; no-delete: phone-only files are kept,
+   never wiped). Post-push verify: phone count/size per folder vs backup (report ≠ silent).
+3. Guided handover (in-app checklist): reinstall/open WhatsApp fresh → verify number →
+   tap **Restore** when WhatsApp offers the local backup → if prompted for encryption
+   password/key, enter it from the completion screen.
+4. **Completion screen (mandatory):** shows the saved E2E secret **masked by default**
+   with explicit **Show / Copy** and a **QR code** rendering it, plus the plain-text
+   key grouped for manual entry (key64 in 4-char groups like WhatsApp displays),
+   "saved in keychain + `<install-dir>/e2e-backup-key.txt`" reminder, and a
+   confirmation checkbox ("WhatsApp found my backup and restored it" — the user
+   confirms; the app never claims WhatsApp-side success itself).
+   CLI restore prints the secret only with explicit `--show-key`
+   (default: masked + instructions to open Settings > Encryption key / the file).
+5. Honest limits (shown in-app before pushing): push proves files on the phone;
+   decryptability by WhatsApp depends on its own restore (for non-E2EE local
+   `msgstore.db.crypt15`, device-bound key material in app-private storage is *not*
+   part of this backup — hence the wizard's push to enable E2EE backup + save its
+   key first). iOS restore is **not** offered in v1 (§9: no supported write-back path).

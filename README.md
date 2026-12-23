@@ -2,7 +2,9 @@
   <img src="assets/logo.svg" alt="WhatsApp Wireless Backup by Don PELY — logo: WhatsApp bubble with a backup drive and sync arrow" width="180" height="180">
 </p>
 
-<h1 align="center">WhatsApp Wireless Backup by Don PELY</h1>
+<h1 align="center">WhatsApp backup made easy for Android and iPhone</h1>
+
+<p align="center"><b>WhatsApp Wireless Backup by Don PELY</b></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/WhatsApp-Backup-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp backup">
@@ -15,9 +17,16 @@
 
 <p align="center">
   <b>The easy way to back up and continuously sync WhatsApp / WhatsApp Business
-  from your Android phone to your computer — over Wi‑Fi (wireless ADB) or USB cable.</b>
+  from your Android phone (today) or iPhone (Phase 2, via local backup extraction)
+to your computer — over Wi‑Fi (wireless ADB) or USB cable.</b>
 </p>
 
+> ⚠️ **One hard prerequisite (iPhone):** WhatsApp's in-app end-to-end encrypted
+> backup must be **OFF** before you make the local Finder/Apple Devices backup,
+> or WhatsApp's databases won't be in it. The app's first-run wizard shows this
+> warning first and walks you through it — see *Restoring & your encryption key*
+> below and [`guide/ARCHITECTURE.md`](guide/ARCHITECTURE.md) §9.
+>
 > **Status:** design & specification complete; first release in build (Windows first,
 > then macOS and Linux). This repo is the public home of the project — guides, design,
 > build instructions, and (at first release) downloadable installers for Windows,
@@ -43,6 +52,13 @@ documents, stickers, profile photos, status saves, and the `Databases` backups
   or separate downloads needed. Just install and run.
 - Live **GUI progress on the left, live command console on the right**, both at the same
   time, plus a final verification report (file counts and sizes phone → PC).
+- **Encryption-key vault:** first-run setup guides you to save your WhatsApp
+  end-to-end encrypted backup key (64-digit key or password) — stored in your OS
+  keychain **and** an easy-access file in the install folder — so a restore
+  years later never asks for a secret you've lost.
+- **Restore to phone (Android):** push a computer backup straight back to the
+  phone, then use the E2E key this app shows you (text + QR code) when WhatsApp
+  asks for it during restore. See *Restoring & your encryption key* below.
 - 100% local: no cloud, no account, no analytics. Your chats never leave your network.
 
 ## Download & install
@@ -62,9 +78,13 @@ the included script and bundled into the app).
 ## Quick start (the app, step by step)
 
 1. **Install** with the installer above (accept the license → pick install folder → finish).
-2. **Launch it.** The setup wizard asks three things:
+2. **Launch it.** The setup wizard asks four things:
    - **Which WhatsApp?** — *WhatsApp* or *WhatsApp Business*
-   - **How will the computer reach the phone?** — *Wireless (Wi‑Fi)* (recommended) or *USB cable*
+   - **Your encryption key (important):** the app walks you through finding your
+     WhatsApp end-to-end encrypted backup key in WhatsApp settings and saves it
+     (OS keychain + a file in the install folder) before any copying starts.
+     Skip only if you understand a future restore may ask for a key only you can provide.
+   - **How will the computer reach the phone?** — *Wireless (Wi-Fi)* (recommended) or *USB cable*
    - **Where should the backup go?** — pick a destination folder; the app checks it has
      **enough free space for the whole backup** before it starts, and tells you if not.
 3. **Connect your phone** (the app guides you — full steps in
@@ -141,6 +161,41 @@ backups unlock with the user's backup password). Existing open-source tools prov
 this works. It's scoped as a Phase‑2 spike (unencrypted → encrypted → incremental)
 in [`guide/ARCHITECTURE.md`](guide/ARCHITECTURE.md) §9 — the v1 app says so honestly
 instead of promising a direct mirror that iOS sandboxing can't deliver.
+
+## Restoring & your encryption key
+
+**Your E2E key, collected at setup.** WhatsApp's end-to-end encrypted backups are
+protected by a password or a 64-digit encryption key
+(**WhatsApp → Settings → Chats → Chat Backup → End-to-end encrypted backup**).
+If your phone is lost or replaced, WhatsApp will ask for that key/password to
+decrypt the backup — there is no recovery without it. So on first run the app
+guides you to view it there and enter it here (validated, masked while typing).
+It is saved in two places, both local to this computer only:
+
+1. your **OS credential store** (Windows Credential Manager / macOS Keychain /
+   Linux Secret Service) — the app's primary vault;
+2. an easy-access file, **`e2e-backup-key.txt`, in the install folder**
+   (owner-only permissions; clearly labelled) — so even after a reinstall you
+   can open the app (Settings → Encryption key), or the file itself, and get it back.
+
+The key is never logged, never sent anywhere, and never committed to git
+(the repo `.gitignore` blocks that filename). **Anyone with that file plus a copy
+of your encrypted backup can decrypt it** — treat the install folder like a safe,
+and also keep your own copy in a password manager if you prefer.
+
+**Restoring (Android).** In the app: **Restore** → pick source backup → connect phone →
+push copies everything back to the correct media locations on the phone (WhatsApp
+must be closed first; the app checks and refuses database pushes while it's running).
+Then freshly install/open WhatsApp, verify your number, and tap **Restore** when
+WhatsApp offers your local backup. If it asks for your encryption password/key,
+the app's completion screen — and Settings → Encryption key any time after — shows
+yours as copyable text **and as a QR code** to scantype into WhatsApp exactly when
+needed. No key is shown unmasked by default.
+
+> Honest limit: restoring also depends on WhatsApp's own restore recognising the
+> pushed files (it verifies them itself). The app proves what *it* pushed
+> (counts + sizes on the phone afterwards) and tells you to confirm inside WhatsApp.
+> Restoring to iPhone is **not** offered in v1 (iOS has no supported write path back).
 
 ## License
 

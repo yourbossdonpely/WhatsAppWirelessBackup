@@ -31,6 +31,15 @@ ENGINE (proven semantics in ARCHITECTURE §4 — don't reinvent):
   Never wait on a stale serial. One engine process at a time (single-instance lock).
 - Verification report built in (counts/bytes per folder + whole tree, DB SHA-256
   spot-check); GUI event stream and CLI stdout must be the same lines.
+E2E KEY + RESTORE (locked, ARCHITECTURE §11 / UX-DESIGN §5): first-run wizard collects
+the WhatsApp E2E backup key (64-hex or password) with guided in-WhatsApp steps and an
+⚠️ first-open prerequisite warning for iPhone users (turn OFF in-app E2EE backup before
+the local backup); store the secret in the OS keychain AND an owner-only
+`e2e-backup-key.txt` in the install dir (git-ignored, never logged/committed, masked
+everywhere else). Restore (Android v1): reverse-diff push back to the phone
+(WhatsApp-closed gate for Databases, post-push counts), then walk the user through
+WhatsApp's own restore and display the E2E key + QR code on completion
+(masked-by-default Show/Copy, auto-mask 60 s). iOS restore stays out of v1.
 
 RELEASE: Windows first (NSIS .exe via installer: GPL page → install-dir picker),
 then macOS DMG (sign+notarize), then Linux AppImage/.deb. Product name everywhere:
