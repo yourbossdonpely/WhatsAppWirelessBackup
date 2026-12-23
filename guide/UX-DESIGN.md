@@ -21,6 +21,61 @@ One look on Windows, macOS, and Linux — the macOS 27 "frosted glass" system:
 - **Contrast:** body text ≥ 4.5:1 on its material; console is the one deliberate
   dark surface (`#1E1E1E` bg, `#E6E6E6` text, green/amber/red semantic lines).
 
+### 1.1 Reference implementation (normative — copied values, do not invent)
+
+The design above is implemented literally from the author's **MuseCodeIcon**
+frosted-glass system, copied into this repo at
+`assets/design-reference/muse-frosted-glass/` (`tokens.css`, `DESIGN-SYSTEM.md`,
+`theme-web-reference.css`, `traffic/*.png` — provenance in that folder's
+`PROVENANCE.md`). Builder: port the `--mg-*` tokens/classes 1:1 to Svelte
+components; verify every screen by screenshot, light **and** dark (the reference
+system's own rule — a square interior corner is a defect, full stop).
+
+**Tokens (exact values to copy, then apply only the accent override below):**
+
+| Token | Light | Dark |
+|---|---|---|
+| `--mg-panel` | `rgb(242 242 245 / .62)` | `rgb(46 46 58 / .62)` |
+| `--mg-sidebar` | `rgb(255 255 255 / .45)` | `rgb(58 58 72 / .58)` |
+| `--mg-card` | `rgb(255 255 255 / .58)` | `rgb(255 255 255 / .15)` |
+| `--mg-sunken` | `rgb(255 255 255 / .38)` | `rgb(255 255 255 / .10)` |
+| `--mg-border` / `-strong` | `rgb(0 0 0 / .055)` / `.12` | `rgb(255 255 255 / .18)` / `.28` |
+| `--mg-text` / `-secondary` / `-muted` | `#1d1d1f` / `#55555c` / `#6e6e73` | inherit app fg tokens |
+| Radii | window `24px` · composer/primary-card `22px` · panels `20px` · cards/menus `18px` · pill header `16px` · pills/switches/rail `999px` | same |
+| Insets | shell inset `14px` all sides; pill margins `14px`; row gap under pill `12px` (one shared top line) | same |
+| Blur | window `blur(30px) saturate(1.8)` · panel `blur(22px) saturate(1.7)` · card `blur(16px) saturate(1.5)` | same |
+| Shadows | window `0 24px 70px rgb(15 23 42/.28), 0 4px 16px rgb(15 23 42/.12), inset 0 1px 0 rgb(255 255 255/.5)` · card `0 1px 3px rgb(0 0 0/.05), inset 0 1px 0 rgb(255 255 255/.8)` | dark variants in `tokens.css` |
+
+**Mesh backdrop (copy verbatim):** light — radials `rgb(94 170 255/.85)` at 8%/4%,
+`rgb(255 120 190/.70)` at 92%/12%, `rgb(110 240 180/.65)` at 55%/98%,
+`rgb(190 160 255/.55)` at 78%/78% (each `…px …px, transparent 55%` sized per
+`tokens.css`), over `linear-gradient(160deg,#dfe9f7,#e8e2f4)`, fixed attachment.
+Dark — `rgb(58 74 110/.9)`, `rgb(94 58 82/.85)`, `rgb(38 74 60/.8)` at matching
+positions over `linear-gradient(160deg,#1b1c24,#23242e)`.
+
+**Two deliberate adaptations for this app (everything else identical):**
+1. **Accent:** MuseCodeIcon gold (`oklch(0.82 0.15 88)` / deep `oklch(0.48 0.1 72)`)
+   → WhatsApp green `--mg-accent` ≈ `oklch(0.77 0.17 155)` (#25D366 family),
+   `--mg-accent-deep` ≈ `oklch(0.55 0.11 168)` (#128C7E family). Builder MUST
+   verify the oklch conversions and re-run the contrast measurements from
+   `theme-web-reference.css`'s header method (WCAG luminance vs each actual
+   surface) after the swap — the reference's ratios were measured for gold.
+   "Never blue" becomes "never off-brand": green accent only.
+2. **Traffic lights:** same CC0-rendered PNG artwork (14 px display in 46×48 px
+   hit areas, hover-glyph fade, unfocused 50% dim) but in **macOS position/order
+   top-left: close · minimize · zoom** on every OS (owner requirement), where the
+   reference app keeps its host positions. Keep CSS circle-color fallbacks behind
+   the PNG transparency; CSP needs `img-src 'self'`.
+
+**Platform notes (from the reference system, proven in packaged Tauri builds):**
+mesh is the *page* background (not native vibrancy — panels must frost over the
+mesh); keep the 14 px floating-shell inset inside the transparent native window
+(the double-frame is the proven shipped look); portals/menus mount at `body`;
+blur budget = shell + 2 panels + composer-class cards (measure before widening).
+Fonts: Inter Variable (UI) + JetBrains Mono (console) via `@fontsource-variable/*`,
+system-stack fallback. New surfaces copy the nearest analog's radius/opacity —
+never invent values (reference §13 extension rules).
+
 ## 2. Layout (in-app, after the installer)
 
 ```
@@ -39,6 +94,13 @@ One look on Windows, macOS, and Linux — the macOS 27 "frosted glass" system:
 - **Left = friendly GUI** (wizard/dashboard): selection state, device status pill,
   destination + free-space bar, overall progress (%), per-folder rows with status
   icons (queued / copying / done / needs-attention), speed + ETA, primary action button.
+  Mapping to reference classes (§1.1): shell `.mg-window`; header `.mg-pill-header`;
+  left column = flush sidebar role (`.mg-panel-side`, full-height — do not inset it);
+  right console = files-panel role (20px all corners, 14px right/bottom air, top on
+  the 12px row line); folder rows/settings cards `.mg-card`; destination picker =
+  composer-analog card (22px, accent focus ring); WhatsApp/connection choices =
+  `.mg-segtabs`; toggles `.mg-switch` (green on); icon buttons `.mg-iconbtn`
+  (Phosphor 13–16px in 28–32px hit areas), menus/popovers `.mg-pop`.
 - **Right = command console:** live terminal streaming *exactly* what the CLI prints
   (device commands, per-file pulls, `[GLOBAL]`/folder lines, errors) with
   copy-log and save-log buttons + autoscroll toggle. GUI and console are the same

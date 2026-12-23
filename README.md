@@ -149,7 +149,10 @@ One look everywhere — **macOS 27 frosted glass**, even on Windows and Linux: t
 vibrant panels, rounded corners, and mac-style traffic-light window buttons
 (close / minimize / zoom) in a custom titlebar. Left side is the friendly GUI
 (wizard, progress, big buttons); right side is the live command console showing the
-exact ADB commands running underneath, line for line. Full spec: [`guide/UX-DESIGN.md`](guide/UX-DESIGN.md).
+exact ADB commands running underneath, line for line. Full spec: [`guide/UX-DESIGN.md`](guide/UX-DESIGN.md) — including the exact token
+values, adapted from the author's own MuseCodeIcon frosted-glass design system
+(reference copy under `assets/design-reference/muse-frosted-glass/`: tokens,
+traffic-light artwork, and the full design-system document, light + dark).
 
 ## iPhone?
 

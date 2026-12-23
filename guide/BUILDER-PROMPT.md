@@ -31,6 +31,11 @@ ENGINE (proven semantics in ARCHITECTURE §4 — don't reinvent):
   Never wait on a stale serial. One engine process at a time (single-instance lock).
 - Verification report built in (counts/bytes per folder + whole tree, DB SHA-256
   spot-check); GUI event stream and CLI stdout must be the same lines.
+DESIGN (locked): implement UX-DESIGN section 1.1 verbatim from
+assets/design-reference/muse-frosted-glass/ (tokens.css + traffic PNGs + DESIGN-SYSTEM
+rules copied from the author's MuseCodeIcon — do not invent values; accent swapped
+gold→WhatsApp green with contrast re-measured, traffic lights top-left mac order).
+Screenshot-verify light+dark on every screen; square interior corners are defects.
 E2E KEY + RESTORE (locked, ARCHITECTURE §11 / UX-DESIGN §5): first-run wizard collects
 the WhatsApp E2E backup key (64-hex or password) with guided in-WhatsApp steps and an
 ⚠️ first-open prerequisite warning for iPhone users (turn OFF in-app E2EE backup before

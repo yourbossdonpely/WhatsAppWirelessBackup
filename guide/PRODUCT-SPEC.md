@@ -82,7 +82,9 @@ transport can't deliver.
 - **G6** Bundled ADB: app works with `PATH` cleared of system adb (resources-resolved binary prints version in About).
 - **G7** Installer: license page precedes install; install-dir choice honored; uninstall removes app, backup folder intact.
 - **G8** Visual: frosted-glass titlebar/traffic-lights render acceptably on all three
-  WebViews (fallback tokens engaged where backdrop-filter is unavailable); logo crisp at 16–180 px.
+  WebViews (fallback tokens engaged where backdrop-filter is unavailable); logo crisp at 16–180 px;
+  light+dark screenshots audited against `assets/design-reference/` tokens (no square
+  corners; 14px/12px alignment rhythm; accent contrast re-measured after green swap).
 - **G9** Release hygiene: Windows assets published **first**, then macOS/Linux;
   SHA256SUMS for all assets; repo About/topics current; LICENSE present (GPL‑3.0, Don PELY).
 - **G10 Key round-trip:** save key64 → restart app → Settings shows saved (masked) →
