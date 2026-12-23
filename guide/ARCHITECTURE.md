@@ -160,17 +160,79 @@ Exit codes: 0 ok, 1 partial (some folders failed — resumable), 2 usage/device 
   running window / CLI exits with a clear message. Two writers to one destination
   corrupts state — the lock is a hard gate (PRODUCT-SPEC G-rules).
 
-## 9. iOS feasibility (research track, not v1)
+## 9. iOS feasibility (researched 2026-12-23 — possible via backup parsing, Phase 2)
 
-iOS has no ADB-equivalent filesystem API. Known paths (for a future spike, not v1 UI):
-(1) unencrypted/encrypted device backup via libimobiledevice `idevicebackup2`
-(iTunes/Finder-format backup on the PC), then parse `Manifest.db` to locate
-WhatsApp app-container files by hashed paths and reassemble media/databases —
-tools like WhatsApp Chat Exporter prove chat-DB parsing from such backups, but a
-faithful full-media mirror (hashed names, missing-file reconstruction, backup
-password handling, iOS/WhatsApp version fragility) is a research project, not a port.
+**Verdict: yes, possible — but not as a direct folder copy.** iOS has no
+ADB-equivalent filesystem API and the sandbox blocks direct app-container access
+without jailbreak (excluded). The proven route is **parsing a local device backup**
+(Finder / Apple Devices / iTunes format) on the PC. Existing open-source tools
+(WhatsApp Chat Exporter, whatsapp-backup-tools' archiver, `iphone-backup-decrypt`)
+already do exactly this, which de-risks the spike.
+
+### 9.1 How it works (local-backup method — recommended Phase 2)
+
+1. User creates a local iPhone backup with Apple tooling (Finder on macOS;
+   Apple Devices app or iTunes on Windows), **encrypted backup optional**.
+   Prerequisite: *WhatsApp in-app end-to-end encrypted backup must be OFF*
+   (Settings → Chats → Chat Backup → End-to-end Encrypted Backup) — with it on,
+   the databases live only in the E2EE iCloud backup (Method 2 below), not locally.
+2. App discovers the backup directory by UDID under the known roots:
+   macOS `~/Library/Application Support/MobileSync/Backup/<UDID>/`;
+   Windows Apple Devices `%USERPROFILE%\Apple\MobileSync\Backup\<UDID>\`;
+   Windows classic iTunes `%APPDATA%\Apple Computer\MobileSync\Backup\<UDID>\`
+   (plus a folder-picker fallback — the folder is the one containing `Manifest.db`).
+3. Parse `Manifest.db` (SQLite: `fileID`, `domain`, `relativePath`, properties)
+   and select WhatsApp's app-group containers:
+   - Personal: `AppDomainGroup-group.net.whatsapp.WhatsApp.shared`
+   - Business: `AppDomainGroup-group.net.whatsapp.WhatsAppSMB.shared`
+4. Extract each selected hashed file (backup storage: `<fileID[0:2]>/<fileID>`)
+   to `<dest>/<relativePath>` (e.g. `ChatStorage.sqlite`, `Media/<chat>/…`),
+   giving a faithful mirror of the app container. Auxiliary DBs ride along
+   (`ContactsV2.sqlite`, `AddressBook.sqlitedb`, `ExtChatDatabase.sqlite`,
+   `MessagingInfraDatabase.sqlite`, `LID.sqlite`, `Labels.sqlite` (Business),
+   `CallHistory.sqlite`).
+5. **Encrypted backups:** prompt for the *backup password* (never logged/stored),
+   unwrap the keybag (`Manifest.plist` `BackupKeyBag`, PBKDF2 + AES as implemented
+   by `iphone-backup-decrypt` / whatsapp-backup-tools), decrypt manifest + files
+   on the fly. Porting that algorithm to Rust with test vectors from a self-made
+   backup is the main crypto work — spike it first, don't improvise it.
+6. **Incremental sync fits naturally:** Apple's backup engine is differential
+   (unchanged hashed files are retained), so re-extracting after a new backup only
+   copies changed/new WhatsApp files — same diff-by-(path,size,mtime) idea as §4.2,
+   with the manifest as the phone-side listing. Extra disk: the backup folder itself
+   (full device!) plus the extracted WhatsApp mirror — the space gate must warn both.
+
+Creating the backup from inside the app (libimobiledevice `idevicebackup2`, the
+open-source equivalent of Finder backup, needs USB pairing/trust + unlocked device)
+is a **spike decision**: v1 guidance is "create it with Finder/Apple Devices, point
+the app at it"; bundled `idevicebackup2` creation (Linux-friendly, Windows/macOS
+builds vary) is Phase 2b only if the spike proves reliable.
+
+### 9.2 The other paths (why they're not the plan)
+
+- **E2EE iCloud backup:** only with WhatsApp's E2EE backup enabled + the user's
+  64-hex key, collected via iCloud Drive **on macOS** (placeholder download via
+  `brctl`), HKDF-SHA256 → AES-CBC `Media.tar`/`ChatStorage.sqlite.enc` decryption,
+  contacts missing without a local backup too. Much longer workflow, macOS-gated
+  collection — research-only (Phase 3 at most), never v1.
+- **Official phone-to-phone transfer** (iPhone → Android cable move, then ADB-back
+  up the Android copy): a user workflow bridge, not an in-app iOS feature.
+- **Jailbreak / direct filesystem:** excluded by policy (fragile, warranty/security).
+
+### 9.3 Phase-2 spike plan & success criteria (do these in order, timeboxed)
+
+1. **Spike 1 (unencrypted):** test iPhone + Finder/Apple Devices backup → discover
+   folder → manifest filter (both domains) → extract mirror → PASS = count matches
+   manifest selection and sample media hash-match a known export/chat attachment.
+2. **Spike 2 (encrypted):** same with an encrypted backup + password prompt →
+   keybag unwrap in Rust (test vectors from Spike 1's backup) → PASS = identical mirror.
+3. **Spike 3 (sync):** second backup after new messages/media → extraction copies
+   only changed/new files → PASS = first-sync/second-sync file lists differ exactly
+   by the delta. Only then schedule Phase-2 UI (iOS card enabled, backup-folder
+   picker, E2EE-off guidance screenshots-as-text).
+
 **v1 ships Android-only**; the wizard shows iOS as "researching — Android supported today"
-rather than promising it.
+rather than promising it. No iOS code lands before Spike 1 passes on a real device.
 
 ## 10. Open decisions for the builder (defaults chosen — override only with reason logged)
 

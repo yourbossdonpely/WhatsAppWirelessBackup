@@ -134,10 +134,13 @@ exact ADB commands running underneath, line for line. Full spec: [`guide/UX-DESI
 ## iPhone?
 
 Android first (that's where ADB gives full folder access). iOS doesn't expose its
-filesystem the same way — the documented research path (device backups via
-libimobiledevice, then parsing WhatsApp's hashed backup container) is scoped as a
-Phase‑2 investigation in [`guide/ARCHITECTURE.md`](guide/ARCHITECTURE.md) §9. The v1 app
-says so honestly instead of promising a mirror that iOS sandboxing can't deliver.
+filesystem the same way — but WhatsApp data **can** be extracted from a local
+Finder/Apple Devices/iTunes backup by parsing its `Manifest.db` (WhatsApp lives in
+`group.net.whatsapp.WhatsApp.shared` / `…WhatsAppSMB.shared` containers; encrypted
+backups unlock with the user's backup password). Existing open-source tools prove
+this works. It's scoped as a Phase‑2 spike (unencrypted → encrypted → incremental)
+in [`guide/ARCHITECTURE.md`](guide/ARCHITECTURE.md) §9 — the v1 app says so honestly
+instead of promising a direct mirror that iOS sandboxing can't deliver.
 
 ## License
 
