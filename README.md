@@ -142,6 +142,8 @@ the reasoning (including why scrcpy is **not** a file-copy tool) are in the guid
 - [`guide/SYNC-MODE.md`](guide/SYNC-MODE.md) — first seed vs permanent incremental sync
 - [`guide/PRODUCT-SPEC.md`](guide/PRODUCT-SPEC.md) — requirements and acceptance gates
 - [`guide/BUILDER-PROMPT.md`](guide/BUILDER-PROMPT.md) — paste-ready brief for building the app from this spec
+- [`guide/ROADMAP.md`](guide/ROADMAP.md) — phased build order by importance, with a gate per phase
+- [`guide/IMPLEMENTATION-MAP.md`](guide/IMPLEMENTATION-MAP.md) — every work item mapped to files/modules, sizes, and gates
 
 ## Design language
 

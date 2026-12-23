@@ -5,8 +5,9 @@ Build "WhatsApp Wireless Backup by Don PELY" from the spec in this repo. Work in
 C:\dev\appbuilddev\WhatsAppWirelessBackup (adjust root to your checkout). There is
 NO existing code — this repo so far contains README.md, LICENSE, assets/logo.svg,
 guide/*.md (the spec), and tools/ (ADB fetch scripts). Read in this order:
-README.md → guide/PRODUCT-SPEC.md → guide/ARCHITECTURE.md → guide/UX-DESIGN.md →
-guide/ADB-SETUP.md → guide/SYNC-MODE.md → guide/BUILD.md. Then implement exactly:
+README.md → guide/PRODUCT-SPEC.md → guide/ROADMAP.md → guide/IMPLEMENTATION-MAP.md →
+guide/ARCHITECTURE.md → guide/UX-DESIGN.md → guide/ADB-SETUP.md → guide/SYNC-MODE.md →
+guide/BUILD.md. Build in ROADMAP phase order (gates between phases). Then implement exactly:
 
 STACK (locked): Tauri 2 + Rust backend + Svelte 5/TypeScript/Vite frontend (pnpm).
 Bundle ADB from tools/adb/<platform>/ via tools/fetch-tools.ps1|sh (run it first);
